@@ -1,16 +1,19 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Header from '../sections/Header.astro';
-import ContatoSection from '../sections/Contato.astro';
-import Footer from '../sections/Footer.astro';
-import contatoData from '../data/contato.json';
+import tpl from '../lib/at/contato.html?raw';
+import { fill, esc, commonVars, seoVars, html } from '../lib/at/render';
+import contato from '../data/contato.json';
+import home from '../data/home.json';
+
+const options = ['<option value="">Selecione um serviço</option>']
+  .concat(home.features.items.map((i) => `<option value="${esc(i.title)}">${esc(i.title)}</option>`))
+  .join('');
+const vars: Record<string, string> = {
+  ...commonVars(),
+  ...seoVars({ title: contato.meta.title, desc: contato.meta.description, path: '/contato' }),
+  C_TITLE: esc(contato.title),
+  C_SUB: esc(contato.content),
+  SERVICE_OPTIONS: options,
+};
+
+return html(fill(tpl, vars));
 ---
-<BaseLayout title={contatoData.meta.title} description={contatoData.meta.description}>
-  <Header />
-  <ContatoSection
-    title={contatoData.title}
-    subtitle={contatoData.subtitle}
-    content={contatoData.content}
-  />
-  <Footer />
-</BaseLayout>

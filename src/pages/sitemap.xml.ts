@@ -1,4 +1,4 @@
-﻿import type { APIRoute } from 'astro';
+import type { APIRoute } from 'astro';
 import { getPosts } from '../lib/posts';
 
 export const GET: APIRoute = async () => {
@@ -9,7 +9,14 @@ export const GET: APIRoute = async () => {
     '/sobre',
     '/contato',
     '/privacidade',
-    '/termos'
+    '/termos',
+    '/servicos',
+    '/servicos/consultoria-de-negocios-e-crescimento',
+    '/servicos/consultoria-de-clareza-e-decisao',
+    '/servicos/planejamento-de-metas-e-desempenho',
+    '/servicos/desenvolvimento-de-lideranca',
+    '/servicos/coaching-de-mentalidade-e-desempenho',
+    '/servicos/direcao-estrategica-de-carreira'
   ];
 
   const posts = await getPosts();

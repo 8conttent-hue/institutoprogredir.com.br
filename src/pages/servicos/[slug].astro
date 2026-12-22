@@ -1,0 +1,9 @@
+---
+import { fill, commonVars, html } from '../../lib/at/render';
+
+const pages = import.meta.glob('../../lib/at/svc-*.html', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const { slug } = Astro.params;
+const key = Object.keys(pages).find((k) => k.endsWith(`/svc-${slug}.html`));
+if (!key) return Astro.redirect('/servicos');
+return html(fill(pages[key], commonVars()));
+---

@@ -1,18 +1,30 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Header from '../sections/Header.astro';
-import Hero from '../sections/Hero.astro';
-import Features from '../sections/Features.astro';
-import About from '../sections/About.astro';
-import Posts from '../sections/Posts.astro';
-import Footer from '../sections/Footer.astro';
-import homeData from '../data/home.json';
+import tpl from '../lib/at/home.html?raw';
+import { getPosts } from '../lib/posts';
+import { fill, esc, cardVars, commonVars, seoVars, html } from '../lib/at/render';
+import home from '../data/home.json';
+
+const posts = (await getPosts(100)).slice(0, 3);
+const f = home.features.items;
+const st = home.about.stats;
+const vars: Record<string, string> = {
+  ...commonVars(),
+  ...seoVars({ title: home.meta.title, desc: home.meta.description, path: '/' }),
+  HERO_TITLE: esc(home.hero.title),
+  HERO_COPY: esc(home.hero.subtitle),
+  HERO_BTN: esc(home.hero.btnText),
+  HERO_LINK: esc(home.hero.btnLink),
+  ABOUT_TITLE: esc(home.about.title),
+  ABOUT_DESC: esc(home.about.desc),
+  S0V: esc(st[0]?.value), S0L: esc(st[0]?.label),
+  S1V: esc(st[1]?.value), S1L: esc(st[1]?.label),
+  FEAT_TITLE: esc(home.features.title),
+  POSTS_TITLE: esc(home.posts.title),
+  POSTS_BTN: esc(home.posts.btnText),
+  POSTS_LINK: esc(home.posts.btnLink),
+  ...cardVars(posts, 3),
+};
+f.slice(0, 4).forEach((it, i) => { vars[`F${i}T`] = esc(it.title); vars[`F${i}D`] = esc(it.desc); });
+
+return html(fill(tpl, vars));
 ---
-<BaseLayout title={homeData.meta.title} description={homeData.meta.description}>
-  <Header />
-  <Hero {...homeData.hero} />
-  <Features {...homeData.features} />
-  <About {...homeData.about} />
-  <Posts {...homeData.posts} />
-  <Footer />
-</BaseLayout>

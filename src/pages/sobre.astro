@@ -1,18 +1,26 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Header from '../sections/Header.astro';
-import SobreSection from '../sections/Sobre.astro';
-import Footer from '../sections/Footer.astro';
-import sobreData from '../data/sobre.json';
+import tpl from '../lib/at/sobre.html?raw';
+import { fill, esc, commonVars, seoVars, html, splitStat } from '../lib/at/render';
+import sobre from '../data/sobre.json';
+import home from '../data/home.json';
+
+const counters = [home.about.stats[2], sobre.stats[1], sobre.stats[2], home.about.stats[1]];
+const vars: Record<string, string> = {
+  ...commonVars(),
+  ...seoVars({ title: sobre.meta.title, desc: sobre.meta.description, path: '/sobre' }),
+  ABOUT_H1: esc(sobre.hero.title),
+  ABOUT_SUB: esc(sobre.hero.subtitle),
+  ABOUT_CONTENT: esc(sobre.content),
+  MISSION: esc(sobre.mission),
+  B0V: esc(sobre.stats[0]?.value),
+  B0L: esc(sobre.stats[0]?.label),
+};
+counters.forEach((c, i) => {
+  const { n, s } = splitStat(c?.value ?? '');
+  vars[`C${i}N`] = esc(n);
+  vars[`C${i}S`] = esc(s);
+  vars[`C${i}L`] = esc(c?.label);
+});
+
+return html(fill(tpl, vars));
 ---
-<BaseLayout title={sobreData.meta.title} description={sobreData.meta.description}>
-  <Header />
-  <SobreSection
-    title={sobreData.hero.title}
-    desc={sobreData.hero.subtitle}
-    content={sobreData.content}
-    image={sobreData.image}
-    stats={sobreData.stats}
-  />
-  <Footer />
-</BaseLayout>
