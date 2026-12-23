@@ -52,9 +52,11 @@ export function commonVars(): Record<string, string> {
 export const fullTitle = (title: string) => (title.toLowerCase().includes(SITE.toLowerCase()) ? title : `${title} | ${SITE}`);
 const abs = (u: string) => (/^https?:\/\//.test(u) ? u : URL_BASE + (u.startsWith('/') ? u : '/' + u));
 
-export function seoVars(o: { title: string; desc: string; path: string; image?: string; type?: 'website' | 'article'; published?: string; author?: string }) {
+export function seoVars(o: { title: string; desc: string; path: string; image?: string; imageAlt?: string; type?: 'website' | 'article'; published?: string; author?: string }) {
   const canon = URL_BASE + (o.path === '/' ? '' : o.path);
-  const image = abs(o.image || '/images/Hero-BG.webp');
+  const image = abs(o.image || '/images/og.jpg');
+  const alt = o.imageAlt || o.title;
+  const extra = `<meta content="${esc(image)}" property="og:image:secure_url"/><meta content="${esc(alt)}" property="og:image:alt"/>` + (o.image ? '' : '<meta content="image/jpeg" property="og:image:type"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/>');
   const ft = fullTitle(o.title);
   const ld =
     o.type === 'article'
@@ -75,6 +77,8 @@ export function seoVars(o: { title: string; desc: string; path: string; image?: 
     DESC: esc(o.desc),
     CANON: esc(canon),
     OGIMG: esc(image),
+    OGALT: esc(alt),
+    OGEXTRA: extra,
     OGTYPE: o.type === 'article' ? 'article' : 'website',
     JSONLD: JSON.stringify(ld).replace(/</g, '\\u003c'),
   };
